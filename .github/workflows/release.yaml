@@ -31,8 +31,6 @@ jobs:
     with:
       dockerfile: .build/Dockerfile
       version: ${{ needs.version.outputs.tag }}
-      build-args: |
-        VERSION=${{ needs.version.outputs.tag }}
       create-release: false
 
   # Same version as the image, packaged from the tree that produced it, so a chart can never point at an
