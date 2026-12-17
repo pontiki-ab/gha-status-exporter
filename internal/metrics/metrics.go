@@ -9,8 +9,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/yama6a/gokit/v2/jobmetrics"
-	"github.com/yama6a/gokit/v2/promreg"
+	"github.com/yama6a/gokit/v3/jobmetrics"
+	"github.com/yama6a/gokit/v3/promreg"
 )
 
 // Workflow is the state of one workflow on its repo's default branch.
