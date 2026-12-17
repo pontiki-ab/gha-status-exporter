@@ -1,6 +1,6 @@
 # Build on the builder's native arch and cross-compile to the target (buildx supplies
 # TARGETOS/TARGETARCH), so the arm64 image is built without QEMU emulation.
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:e721a25341dede69b3663852da9a94e5e0fba7441ec4408b562b50aff5a41523 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS build
 ARG TARGETOS TARGETARCH
 ARG VERSION=dev
 
