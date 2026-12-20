@@ -2,7 +2,7 @@ nameOverride: ""
 fullnameOverride: ""
 
 image:
-  repository: ghcr.io/yama6a/gha-status-exporter
+  repository: ghcr.io/pontiki-ab/gha-status-exporter
   tag: ""                    # OPTIONAL: (string) empty uses the chart's appVersion, which the release pins to the matching image
   pullPolicy: IfNotPresent
 imagePullSecrets: []

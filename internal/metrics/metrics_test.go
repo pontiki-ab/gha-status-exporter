@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/pontiki-ab/gha-status-exporter/internal/metrics"
 	"github.com/stretchr/testify/require"
-	"github.com/yama6a/gha-status-exporter/internal/metrics"
 )
 
 func scrape(t *testing.T, m *metrics.Metrics) string {

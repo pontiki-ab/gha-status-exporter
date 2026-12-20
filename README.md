@@ -71,7 +71,7 @@ The process exits at start when the owner or the token is empty, or when a value
 ## Install
 
 ```bash
-helm install gha-status-exporter oci://ghcr.io/yama6a/charts/gha-status-exporter \
+helm install gha-status-exporter oci://ghcr.io/pontiki-ab/charts/gha-status-exporter \
   --namespace gha-status --create-namespace \
   --set 'owners={yama6a,pontiki-ab}'
 ```
@@ -120,8 +120,8 @@ The chart ships none. A policy for the pods needs:
 - Every PR carries exactly one of the labels `patch`, `minor`, `major` or `skip-release`. CI checks this.
 - Renovate labels its PRs `patch`. Relabel by hand when a bump changes a flag, env or behaviour.
 - A merge to `main` computes the bump from every PR merged since the last release. The strongest label wins.
-- The release builds `linux/amd64` and `linux/arm64`, then pushes the image to `ghcr.io/yama6a/gha-status-exporter`.
-- It packages the chart at the same version and pushes it to `oci://ghcr.io/yama6a/charts`.
+- The release builds `linux/amd64` and `linux/arm64`, then pushes the image to `ghcr.io/pontiki-ab/gha-status-exporter`.
+- It packages the chart at the same version and pushes it to `oci://ghcr.io/pontiki-ab/charts`.
 - It creates the git tag last, so every tag has an image and a chart.
 
 ## Development

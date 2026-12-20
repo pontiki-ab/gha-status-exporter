@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yama6a/gokit/v3/retryhttp"
+	"github.com/pontiki-ab/gokit/v3/retryhttp"
 )
 
 // Failure reasons of Error.

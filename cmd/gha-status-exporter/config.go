@@ -10,7 +10,7 @@ import (
 
 	"go.uber.org/zap/zapcore"
 
-	"github.com/yama6a/gokit/v3/flagenv"
+	"github.com/pontiki-ab/gokit/v3/flagenv"
 )
 
 type config struct {
