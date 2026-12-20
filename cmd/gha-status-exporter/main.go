@@ -47,7 +47,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	m := metrics.New(version)
+	m := metrics.New(version, cfg.Owner)
 	scanner := &scan.Scanner{
 		Client:    github.New("https://api.github.com", cfg.Token),
 		Metrics:   m,

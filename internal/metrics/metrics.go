@@ -34,13 +34,15 @@ type Metrics struct {
 	remaining   prometheus.Gauge
 }
 
-// New registers every series. The build_info gauge carries version.
-func New(version string) *Metrics {
+// New registers every series. Every gha_exporter_* series carries the label owner, and
+// gha_exporter_build_info carries version too.
+func New(version, owner string) *Metrics {
 	reg := promreg.New()
+	ownerReg := prometheus.WrapRegistererWith(prometheus.Labels{"owner": owner}, reg)
 	m := &Metrics{
 		reg:       reg,
 		workflows: &workflowCollector{},
-		scan:      jobmetrics.New(reg, "gha_exporter", "scan"),
+		scan:      jobmetrics.New(ownerReg, "gha_exporter", "scan"),
 		scanSuccess: prometheus.NewGauge(prometheus.GaugeOpts{
 			Name: "gha_exporter_scan_success",
 			Help: "1 if the last scan read every repo, else 0.",
@@ -62,7 +64,8 @@ func New(version string) *Metrics {
 	})
 	info.Set(1)
 
-	reg.MustRegister(m.workflows, info, m.scanSuccess, m.repos, m.remaining)
+	reg.MustRegister(m.workflows)
+	ownerReg.MustRegister(info, m.scanSuccess, m.repos, m.remaining)
 	return m
 }
 

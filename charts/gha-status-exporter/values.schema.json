@@ -43,8 +43,12 @@
         "nodeSelector": {
             "type": "object"
         },
-        "owner": {
-            "type": "string"
+        "owners": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "type": "string"
+            }
         },
         "podAnnotations": {
             "type": "object"
@@ -102,9 +106,6 @@
         "token": {
             "type": "object",
             "properties": {
-                "secretKey": {
-                    "type": "string"
-                },
                 "secretName": {
                     "type": "string"
                 }

@@ -13,7 +13,7 @@ tests:
 
   - it: renders the deployment for an owner
     set:
-      owner: yama6a
+      owners: [yama6a]
     template: templates/deployment.yaml
     asserts:
       - hasDocuments:
@@ -22,7 +22,7 @@ tests:
           of: Deployment
       - equal:
           path: metadata.name
-          value: gha-status-exporter
+          value: gha-status-exporter-yama6a
       - equal:
           path: spec.template.spec.containers[0].image
           value: ghcr.io/yama6a/gha-status-exporter:0.0.0
@@ -31,13 +31,52 @@ tests:
           content: {name: GHA_STATUS_OWNER, value: yama6a}
       - equal:
           path: spec.template.spec.containers[0].env[6].valueFrom.secretKeyRef
-          value: {name: gha-status-exporter-token, key: GITHUB_TOKEN}
+          value: {name: gha-status-exporter-token, key: yama6a}
       - notExists:
           path: spec.template.spec.containers[0].env[6].valueFrom.secretKeyRef.optional
 
+  - it: renders one deployment per owner
+    set:
+      owners: [yama6a, Pontiki-AB]
+    template: templates/deployment.yaml
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: metadata.name
+          value: gha-status-exporter-pontiki-ab
+        documentIndex: 1
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: GHA_STATUS_OWNER, value: Pontiki-AB}
+        documentIndex: 1
+      - equal:
+          path: spec.template.spec.containers[0].env[6].valueFrom.secretKeyRef
+          value: {name: gha-status-exporter-token, key: Pontiki-AB}
+        documentIndex: 1
+
+  - it: keeps the shared pod labels and adds the owner
+    set:
+      owners: [yama6a, pontiki-ab]
+    template: templates/deployment.yaml
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: gha-status-exporter
+            app.kubernetes.io/instance: ghs
+            gha-status-exporter/owner: pontiki-ab
+      - isSubset:
+          path: spec.template.metadata.labels
+          content:
+            app.kubernetes.io/name: gha-status-exporter
+            app.kubernetes.io/instance: ghs
+            gha-status-exporter/owner: pontiki-ab
+
   - it: sets max run age off by default
     set:
-      owner: yama6a
+      owners: [yama6a]
     template: templates/deployment.yaml
     asserts:
       - contains:
@@ -46,7 +85,7 @@ tests:
 
   - it: passes max run age to the env
     set:
-      owner: yama6a
+      owners: [yama6a]
       maxRunAge: 8d
     template: templates/deployment.yaml
     asserts:
@@ -56,8 +95,15 @@ tests:
 
   - it: renders no podmonitor
     set:
-      owner: yama6a
+      owners: [yama6a]
     template: templates/podmonitor.yaml
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: rejects the old single owner value
+    set:
+      owner: yama6a
+    template: templates/deployment.yaml
+    asserts:
+      - failedTemplate: {}

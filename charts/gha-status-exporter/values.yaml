@@ -7,7 +7,8 @@ image:
   pullPolicy: IfNotPresent
 imagePullSecrets: []
 
-owner: ""                    # OPTIONAL: (string) GitHub user or org whose repos are watched. Empty renders nothing
+# @schema item: string; uniqueItems: true
+owners: []                   # OPTIONAL: (list of strings) GitHub users or orgs whose repos are watched. Each gets its own Deployment. Empty renders nothing
 scanInterval: 5m             # OPTIONAL: (duration) time between scan starts
 rateLimitReserve: 1000       # OPTIONAL: (int) skip a scan while fewer API requests than this remain in the hour
 maxRunAge: "0"             # OPTIONAL: (string) drop a workflow whose latest run was created longer ago than this, such as 192h or 8d. A re-run of an old run does not reset the age. 0 keeps every workflow
@@ -15,8 +16,7 @@ logLevel: info               # OPTIONAL: (string) a zap level
 port: 8080                   # OPTIONAL: (int) probes and /metrics
 
 token:
-  secretName: gha-status-exporter-token # OPTIONAL: (string) an existing Secret in the release namespace. The pod does not start without it
-  secretKey: GITHUB_TOKEN               # OPTIONAL: (string) key in that Secret that holds the fine-grained PAT
+  secretName: gha-status-exporter-token # OPTIONAL: (string) an existing Secret in the release namespace, with one key per owner. The key is the owner name and holds that owner's fine-grained PAT. A pod does not start without its key
 
 priorityClassName: ""
 podAnnotations: {}

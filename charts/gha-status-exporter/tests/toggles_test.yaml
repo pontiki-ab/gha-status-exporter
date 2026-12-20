@@ -8,7 +8,7 @@ templates:
 tests:
   - it: podMonitor on scrapes the http port
     set:
-      owner: yama6a
+      owners: [yama6a]
       podMonitor.enabled: true
     template: templates/podmonitor.yaml
     asserts:
@@ -23,7 +23,21 @@ tests:
           path: spec.podMetricsEndpoints[0].path
           value: /metrics
 
-  - it: podMonitor on with an empty owner renders nothing
+  - it: podMonitor selects the pods of every owner
+    set:
+      owners: [yama6a, pontiki-ab]
+      podMonitor.enabled: true
+    template: templates/podmonitor.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: gha-status-exporter
+            app.kubernetes.io/instance: ghs
+
+  - it: podMonitor on with no owners renders nothing
     set:
       podMonitor.enabled: true
     template: templates/podmonitor.yaml
@@ -33,10 +47,10 @@ tests:
 
   - it: fullnameOverride renames the deployment
     set:
-      owner: yama6a
+      owners: [yama6a]
       fullnameOverride: ghs-custom
     template: templates/deployment.yaml
     asserts:
       - equal:
           path: metadata.name
-          value: ghs-custom
+          value: ghs-custom-yama6a

@@ -1,11 +1,14 @@
-{{- if .Values.owner }}
+{{- range $owner := .Values.owners }}
+{{- with $ }}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "ghs.fullname" . }}
+  name: {{ printf "%s-%s" (include "ghs.fullname" .) (lower $owner) | trunc 63 | trimSuffix "-" }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "ghs.labels" . | nindent 4 }}
+    gha-status-exporter/owner: {{ $owner | quote }}
 spec:
   replicas: 1 # the ETag cache and the failure state are in memory, so a second replica would double the API calls
   revisionHistoryLimit: 0
@@ -15,10 +18,12 @@ spec:
     matchLabels:
       app.kubernetes.io/name: {{ include "ghs.name" . }}
       app.kubernetes.io/instance: {{ .Release.Name }}
+      gha-status-exporter/owner: {{ $owner | quote }}
   template:
     metadata:
       labels:
         {{- include "ghs.labels" . | nindent 8 }}
+        gha-status-exporter/owner: {{ $owner | quote }}
       {{- with .Values.podAnnotations }}
       annotations: {{- toYaml . | nindent 8 }}
       {{- end }}
@@ -45,7 +50,7 @@ spec:
           image: {{ include "ghs.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
-            - {name: GHA_STATUS_OWNER, value: {{ .Values.owner | quote }}}
+            - {name: GHA_STATUS_OWNER, value: {{ $owner | quote }}}
             - {name: GHA_STATUS_SCAN_INTERVAL, value: {{ .Values.scanInterval | quote }}}
             - {name: GHA_STATUS_RATE_LIMIT_RESERVE, value: {{ .Values.rateLimitReserve | int64 | quote }}}
             - {name: GHA_STATUS_MAX_RUN_AGE, value: {{ .Values.maxRunAge | quote }}}
@@ -53,7 +58,7 @@ spec:
             - {name: GHA_STATUS_LOG_LEVEL, value: {{ .Values.logLevel | quote }}}
             - name: GHA_STATUS_TOKEN
               valueFrom:
-                secretKeyRef: {name: {{ .Values.token.secretName | quote }}, key: {{ .Values.token.secretKey | quote }}}
+                secretKeyRef: {name: {{ .Values.token.secretName | quote }}, key: {{ $owner | quote }}}
           ports:
             - {name: http, containerPort: {{ .Values.port }}}
           readinessProbe:
@@ -65,4 +70,5 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           resources: {{ .Values.resources | toYaml | nindent 12 }}
+{{- end }}
 {{- end }}
