@@ -14,8 +14,8 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/yama6a/gha-status-exporter/internal/github"
-	"github.com/yama6a/gha-status-exporter/internal/metrics"
+	"github.com/pontiki-ab/gha-status-exporter/internal/github"
+	"github.com/pontiki-ab/gha-status-exporter/internal/metrics"
 )
 
 const (

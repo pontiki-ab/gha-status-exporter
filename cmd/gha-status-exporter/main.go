@@ -13,12 +13,12 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/yama6a/gokit/v3/httpserver"
-	"github.com/yama6a/gokit/v3/zapx"
+	"github.com/pontiki-ab/gokit/v3/httpserver"
+	"github.com/pontiki-ab/gokit/v3/zapx"
 
-	"github.com/yama6a/gha-status-exporter/internal/github"
-	"github.com/yama6a/gha-status-exporter/internal/metrics"
-	"github.com/yama6a/gha-status-exporter/internal/scan"
+	"github.com/pontiki-ab/gha-status-exporter/internal/github"
+	"github.com/pontiki-ab/gha-status-exporter/internal/metrics"
+	"github.com/pontiki-ab/gha-status-exporter/internal/scan"
 )
 
 // version is stamped at build time with -ldflags.

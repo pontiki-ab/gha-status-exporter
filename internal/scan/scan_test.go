@@ -19,9 +19,9 @@ import (
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
 
-	"github.com/yama6a/gha-status-exporter/internal/github"
-	"github.com/yama6a/gha-status-exporter/internal/metrics"
-	"github.com/yama6a/gha-status-exporter/internal/scan"
+	"github.com/pontiki-ab/gha-status-exporter/internal/github"
+	"github.com/pontiki-ab/gha-status-exporter/internal/metrics"
+	"github.com/pontiki-ab/gha-status-exporter/internal/scan"
 )
 
 const token = "ghp_secret_value"
