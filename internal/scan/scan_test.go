@@ -159,7 +159,7 @@ func newHarness(t *testing.T) *harness {
 	core, logs := observer.New(zapcore.DebugLevel)
 	c := github.New(f.srv.URL, token)
 	c.Retry.Attempts = 1
-	m := metrics.New("test")
+	m := metrics.New("test", "yama6a")
 	return &harness{f: f, m: m, logs: logs, s: &scan.Scanner{
 		Client: c, Metrics: m, Log: zap.New(core), Owner: "yama6a", Reserve: 1000, Interval: time.Minute,
 	}}
@@ -249,7 +249,7 @@ func TestUnknownOwner(t *testing.T) {
 
 	require.Equal(t, github.ReasonNotFound, reason(t, err))
 	require.Equal(t, "0", h.value(t, "gha_exporter_scan_success"))
-	require.Contains(t, h.series(t, "gha_exporter_job_runs_total"), `gha_exporter_job_runs_total{result="error",task="scan"} 1`)
+	require.Contains(t, h.series(t, "gha_exporter_job_runs_total"), `gha_exporter_job_runs_total{owner="yama6a",result="error",task="scan"} 1`)
 }
 
 func TestRepoFilterAndPagination(t *testing.T) {
@@ -408,7 +408,7 @@ func TestUnauthorizedKeepsTheOldSeries(t *testing.T) {
 	require.Equal(t, github.ReasonUnauthorized, reason(t, err))
 	require.Equal(t, "1", h.failed(t, "a"))
 	require.Equal(t, "0", h.value(t, "gha_exporter_scan_success"))
-	require.Contains(t, h.series(t, "gha_exporter_job_runs_total"), `gha_exporter_job_runs_total{result="error",task="scan"} 1`)
+	require.Contains(t, h.series(t, "gha_exporter_job_runs_total"), `gha_exporter_job_runs_total{owner="yama6a",result="error",task="scan"} 1`)
 }
 
 func TestServerErrorKeepsOnlyThatRepo(t *testing.T) {
@@ -507,7 +507,7 @@ func TestScanBelowReserveIsSkipped(t *testing.T) {
 	require.Equal(t, github.ReasonRateLimited, reason(t, err))
 	require.Len(t, h.f.requests(), before)
 	require.Equal(t, "0", h.value(t, "gha_exporter_scan_success"))
-	require.Contains(t, h.series(t, "gha_exporter_job_runs_total"), `gha_exporter_job_runs_total{result="error",task="scan"} 1`)
+	require.Contains(t, h.series(t, "gha_exporter_job_runs_total"), `gha_exporter_job_runs_total{owner="yama6a",result="error",task="scan"} 1`)
 }
 
 func TestTokenNeverReachesTheLogs(t *testing.T) {

@@ -1,7 +1,8 @@
 # gha-status-exporter
 
 A Prometheus exporter for GitHub Actions. It reports whether the latest run of each workflow failed on the default
-branch. It watches every repo of one GitHub user or org, so a Grafana alert can push a message when `main` breaks.
+branch. One process watches every repo of one GitHub user or org, so a Grafana alert can push a message when `main`
+breaks. The Helm chart runs one process per owner.
 
 ## Why
 
@@ -24,14 +25,16 @@ counts only completed runs.
 |---|---|---|---|
 | `gha_workflow_last_run_failed` | gauge | `owner`, `repo`, `branch`, `workflow`, `workflow_name` | 1 if the latest decisive run failed, else 0 |
 | `gha_workflow_last_run_timestamp_seconds` | gauge | same | `updated_at` of that run |
-| `gha_exporter_build_info` | gauge | `version` | always 1 |
-| `gha_exporter_scan_success` | gauge | none | 1 if the last scan read every repo, else 0. Starts at 0 |
-| `gha_exporter_job_runs_total` | counter | `task="scan"`, `result` | scans by result, `success` or `error` |
-| `gha_exporter_job_duration_seconds` | histogram | `task="scan"` | length of each scan |
-| `gha_exporter_job_last_success_timestamp_seconds` | gauge | `task="scan"` | end of the last scan that read every repo. 0 until the first one |
-| `gha_exporter_repos` | gauge | none | repos in the last scan, after filtering |
-| `gha_exporter_rate_limit_remaining` | gauge | none | last `x-ratelimit-remaining` |
+| `gha_exporter_build_info` | gauge | `owner`, `version` | always 1 |
+| `gha_exporter_scan_success` | gauge | `owner` | 1 if the last scan read every repo, else 0. Starts at 0 |
+| `gha_exporter_job_runs_total` | counter | `owner`, `task="scan"`, `result` | scans by result, `success` or `error` |
+| `gha_exporter_job_duration_seconds` | histogram | `owner`, `task="scan"` | length of each scan |
+| `gha_exporter_job_last_success_timestamp_seconds` | gauge | `owner`, `task="scan"` | end of the last scan that read every repo. 0 until the first one |
+| `gha_exporter_repos` | gauge | `owner` | repos in the last scan, after filtering |
+| `gha_exporter_rate_limit_remaining` | gauge | `owner` | last `x-ratelimit-remaining` |
 
+- `owner` is the value of `GHA_STATUS_OWNER`. Every series of a process carries the same `owner`, so one alert rule
+  can cover several exporters with `by (owner)`.
 - `workflow` is the file name, such as `build-push.yaml`. `workflow_name` is the display name.
 - A workflow with no decisive run in its last 20 completed runs has no series.
 - A repo that fails to read keeps its previous series and sets `gha_exporter_scan_success` to 0.
@@ -70,32 +73,43 @@ The process exits at start when the owner or the token is empty, or when a value
 ```bash
 helm install gha-status-exporter oci://ghcr.io/yama6a/charts/gha-status-exporter \
   --namespace gha-status --create-namespace \
-  --set owner=yama6a
+  --set 'owners={yama6a,pontiki-ab}'
 ```
 
-The pod needs a Secret in its namespace. The pod stays in `CreateContainerConfigError` until the Secret exists.
+`owners` lists the GitHub users and orgs to watch. The chart renders one Deployment per owner, named
+`<fullname>-<owner in lower case>`, such as `gha-status-exporter-pontiki-ab`. An empty list renders nothing.
+`values.yaml` documents every other value.
+
+Each pod reads its token from the Secret `token.secretName`, under a key named exactly like the owner. A pod stays in
+`CreateContainerConfigError` until its key exists.
 
 ```bash
 kubectl -n gha-status create secret generic gha-status-exporter-token \
-  --from-literal=GITHUB_TOKEN="$GITHUB_TOKEN"
+  --from-literal=yama6a="$YAMA6A_TOKEN" \
+  --from-literal=pontiki-ab="$PONTIKI_TOKEN"
 ```
-
-An empty `owner` renders nothing. `values.yaml` documents every other value.
 
 `maxRunAge` sets `GHA_STATUS_MAX_RUN_AGE`. It defaults to `"0"`, which is off.
 
 ### Token
 
-A fine-grained personal access token with these permissions on all repositories of the owner:
+Each owner needs its own fine-grained personal access token with these permissions on all repositories of the owner:
 
 - Actions: read
 - Metadata: read
 
-The resource owner of the token must be the watched owner. A token for a user lists private repos too.
+The resource owner of the token must be the watched owner, because a fine-grained token reaches one owner only. A token
+for a user lists private repos too. A classic token has no read-only scope for private repos, so do not use one.
+
+### Pod labels
+
+Every pod carries the chart labels `app.kubernetes.io/name` and `app.kubernetes.io/instance`. Select on those two to
+reach the pods of all owners, as the PodMonitor does. The label `gha-status-exporter/owner` holds the owner name and
+selects the pod of one owner.
 
 ### NetworkPolicy
 
-The chart ships none. A policy for the pod needs:
+The chart ships none. A policy for the pods needs:
 
 - ingress from the metrics scraper on 8080
 - egress to DNS

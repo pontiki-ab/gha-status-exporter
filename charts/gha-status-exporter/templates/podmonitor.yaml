@@ -1,4 +1,4 @@
-{{- if and .Values.owner .Values.podMonitor.enabled }}
+{{- if and .Values.owners .Values.podMonitor.enabled }}
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:

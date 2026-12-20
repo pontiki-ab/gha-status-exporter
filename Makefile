@@ -67,7 +67,7 @@ build: ## Build the binary into bin/.
 chart: ## Lint, unit-test and render the Helm chart.
 	helm lint charts/gha-status-exporter
 	helm unittest charts/gha-status-exporter
-	helm template ghs charts/gha-status-exporter -n ghs --set owner=yama6a \
+	helm template ghs charts/gha-status-exporter -n ghs --set owners={yama6a} \
 		--api-versions monitoring.coreos.com/v1 >/dev/null
 
 image: ## Build the multi-arch image locally (does not push).
