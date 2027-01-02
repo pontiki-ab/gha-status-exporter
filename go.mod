@@ -3,7 +3,7 @@ module github.com/pontiki-ab/gha-status-exporter
 go 1.27.5
 
 require (
-	github.com/pontiki-ab/gokit/v3 v3.2.9
+	github.com/pontiki-ab/gokit/v3 v3.2.10
 	github.com/prometheus/client_golang v1.25.0
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/zap v1.28.0
