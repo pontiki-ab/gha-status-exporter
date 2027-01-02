@@ -18,16 +18,16 @@ jobs:
     name: release label
     runs-on: ubuntu-26.04-arm
     steps:
-      - uses: pontiki-ab/gha/.github/actions/release-label@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+      - uses: pontiki-ab/gha/.github/actions/release-label@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
 
   go:
-    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+    uses: pontiki-ab/gha/.github/workflows/go-ci.yaml@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
 
   chart:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pontiki-ab/gha/.github/actions/helm-chart-checks@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+      - uses: pontiki-ab/gha/.github/actions/helm-chart-checks@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
         with:
           charts: charts/gha-status-exporter
           schema: check
@@ -36,4 +36,4 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pontiki-ab/gha/.github/actions/yaml-checks@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+      - uses: pontiki-ab/gha/.github/actions/yaml-checks@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0

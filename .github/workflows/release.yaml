@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   version:
-    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+    uses: pontiki-ab/gha/.github/workflows/semver-release.yaml@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
     with:
       tag-prefix: v
       create-release: false
@@ -27,7 +27,7 @@ jobs:
   image:
     needs: version
     if: needs.version.outputs.tag != ''
-    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+    uses: pontiki-ab/gha/.github/workflows/docker-build-release.yaml@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
     with:
       dockerfile: .build/Dockerfile
       version: ${{ needs.version.outputs.tag }}
@@ -45,11 +45,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pontiki-ab/gha/.github/actions/helm-chart-release@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+      - uses: pontiki-ab/gha/.github/actions/helm-chart-release@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
         with:
           chart: charts/gha-status-exporter
           version: ${{ needs.version.outputs.tag }}
-      - uses: pontiki-ab/gha/.github/actions/gh-release@d59508917d76902d0c5070d67d70511749bb2b8c # v2.12.0
+      - uses: pontiki-ab/gha/.github/actions/gh-release@830c19c821b243da10277b22b9edc3fffa51113a # v2.15.0
         with:
           tag: ${{ needs.version.outputs.tag }}
           target: ${{ github.sha }}
